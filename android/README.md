@@ -6,4 +6,4 @@ Oyun dosyaları burada değil, reponun kökündedir; her derlemede oradan alın�
 - Deneme APK'sı: `.\gradlew.bat assembleDebug`
 - Play paketi: `.\gradlew.bat bundleRelease`, ardından `.\imzala.ps1`
 - Her Play yüklemesinden önce `app/build.gradle` içindeki `versionCode` bir artırılır.
-- İmza anahtarı repoya konmaz. Belgeler\kelime-destesi-anahtar klasörünü yedekle.
+- İmza anahtarı repoya konmaz. Kullanıcı klasöründeki (`%USERPROFILE%`) `kelime-destesi-anahtar` klasörünü yedekle.
