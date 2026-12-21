@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/cuha" />
+    <!-- Kartlar yuvarlak maskede kırpılmasın diye resim biraz küçültülür. -->
+    <foreground><inset android:drawable="@drawable/simge_on" android:inset="12%" /></foreground>
+</adaptive-icon>

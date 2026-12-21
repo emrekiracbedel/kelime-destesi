@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="cuha">#0A6430</color>
+    <style name="Oyun" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/cuha</item>
+        <item name="android:statusBarColor">@color/cuha</item>
+        <item name="android:navigationBarColor">@color/cuha</item>
+    </style>
+</resources>
