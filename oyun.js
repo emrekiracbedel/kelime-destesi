@@ -417,6 +417,11 @@ function evCiz() {
 $('#bOyna').onclick = () => K.oyun ? baslat(null, K.oyun) : baslat(Motor.bolum(K.bolum));
 $('#bGun').onclick = () => { const a = 'g' + bugun(); K.oyun?.el.anahtar === a ? baslat(null, K.oyun) : baslat(Motor.gunluk(bugun())); };
 $('#evKural').onclick = () => kurallar();
+// Metin gizlilik.html'dedir; aynı sayfa Play'e verilen adreste de yayınlanır.
+$('#bGizlilik').onclick = async () => {
+  const s = new DOMParser().parseFromString(await (await fetch('gizlilik.html')).text(), 'text/html').getElementById(K.dil);
+  ac(`<div class="gizlilik">${s.innerHTML}</div>`, [{ y: M.kapat, ana: 1 }]);
+};
 $('#bBolumler').onclick = () => {
   ac(`<h2>${M.bolumler}</h2><div id="liste">${Array.from({ length: K.bolum }, (_, i) => K.bolum - i).map((n) => `<button data-n="${n}" aria-label="${M.bolum(n)}, ${M.yildiz(K.yildiz[n] || 0)}">${n}<small>${'★'.repeat(K.yildiz[n] || 0)}</small></button>`).join('')}</div>`, [{ y: M.kapat }]);
   $('#liste').onclick = (e) => { const b = e.target.closest('[data-n]'); if (b) { pencere.close(); baslat(Motor.bolum(+b.dataset.n)); } };

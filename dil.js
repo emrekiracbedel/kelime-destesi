@@ -3,7 +3,7 @@ const tane = (n, ad) => `${n} ${ad}${n === 1 ? '' : 's'}`; // İngilizce çoğul
 const METIN = {
   tr: {
     yerel: 'tr-TR', oyunAdi: 'Kelime Destesi', baslikHTML: 'Kelime<br>Destesi',
-    nasil: 'Nasıl oynanır?', oyna: 'Oyna', gununEli: 'Günün eli', bolumler: 'Bölümler', menu: 'Menü',
+    nasil: 'Nasıl oynanır?', oyna: 'Oyna', gununEli: 'Günün eli', bolumler: 'Bölümler', menu: 'Menü', gizlilik: 'Gizlilik politikası',
     ipucu: 'İpucu', geriAl: 'Geri al', joker: 'Joker', hamle: 'Hamle',
     bolum: (n) => `Bölüm ${n}`, bolumDevam: (n) => `Bölüm ${n}, devam et`, gunDevam: 'Günün eline devam et',
     yildizlaBitti: (n) => `${n} yıldızla bitti`, yildiz: (n) => `${n} yıldız`,
@@ -30,8 +30,8 @@ const METIN = {
     ornek: { baslik: 'Meyveler', resimli: ['Kiraz', '🍒'], kelime: 'Ayva', yelpaze: ['Vapur', ['Aslan', '🦁'], ['Çilek', '🍓']] },
   },
   en: {
-    yerel: 'en-US', oyunAdi: 'Word Deck', baslikHTML: 'Word<br>Deck',
-    nasil: 'How to play', oyna: 'Play', gununEli: 'Daily deal', bolumler: 'Levels', menu: 'Menu',
+    yerel: 'en-US', oyunAdi: 'Crowned Words', baslikHTML: 'Crowned<br>Words',
+    nasil: 'How to play', oyna: 'Play', gununEli: 'Daily deal', bolumler: 'Levels', menu: 'Menu', gizlilik: 'Privacy policy',
     ipucu: 'Hint', geriAl: 'Undo', joker: 'Joker', hamle: 'Moves',
     bolum: (n) => `Level ${n}`, bolumDevam: (n) => `Continue level ${n}`, gunDevam: 'Continue daily deal',
     yildizlaBitti: (n) => `Done with ${tane(n, 'star')}`, yildiz: (n) => tane(n, 'star'),
