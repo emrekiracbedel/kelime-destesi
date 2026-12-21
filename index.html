@@ -86,6 +86,8 @@ footer{flex:none;display:flex;justify-content:center;gap:clamp(26px,10vw,64px);p
 #ev{justify-content:space-between}
 .ust{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:520px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 14px 0}
 .ust button{height:44px;padding:0 6px;font-size:16px}
+.sag{display:flex;gap:6px}
+#evDil{text-decoration:underline;text-underline-offset:4px}
 #ev h1{font-size:clamp(44px,14.5vw,68px);line-height:.92;font-weight:800;text-align:center;text-shadow:0 3px 0 var(--mavi2),0 -2px 0 var(--mavi2),3px 0 0 var(--mavi2),-3px 0 0 var(--mavi2),2px 2px 0 var(--mavi2),-2px 2px 0 var(--mavi2),0 7px 10px #0006}
 .yelpaze{position:relative;flex:1;min-height:200px;--w:min(35vw,18.5vh,170px);--h:calc(var(--w)*1.34);--f:calc(var(--w)*.2)}
 .yelpaze .kart{left:50%;top:50%}
@@ -136,12 +138,12 @@ dialog .dugme.ana{background:linear-gradient(#ffd45f,var(--altin));font-size:20p
 </svg>
 
 <main id="ev">
-  <div class="ust"><span class="altin"><svg class="para"><use href="#para"/></svg><span data-altin>0</span></span><button id="evKural">Nasıl oynanır?</button></div>
-  <h1>Kelime<br>Destesi</h1>
+  <div class="ust"><span class="altin"><svg class="para"><use href="#para"/></svg><span data-altin>0</span></span><span class="sag"><button id="evDil"></button><button id="evKural" data-m="nasil">Nasıl oynanır?</button></span></div>
+  <h1 id="evAd">Kelime<br>Destesi</h1>
   <div class="yelpaze" id="yelpaze" aria-hidden="true"></div>
   <div class="bant">
-    <button class="dugme ana" id="bOyna">Oyna</button>
-    <div><button class="dugme" id="bGun">Günün eli<small></small></button><button class="dugme" id="bBolumler">Bölümler<small></small></button></div>
+    <button class="dugme ana" id="bOyna" data-m="oyna">Oyna</button>
+    <div><button class="dugme" id="bGun"><span data-m="gununEli">Günün eli</span><small></small></button><button class="dugme" id="bBolumler"><span data-m="bolumler">Bölümler</span><small></small></button></div>
   </div>
 </main>
 
@@ -149,15 +151,17 @@ dialog .dugme.ana{background:linear-gradient(#ffd45f,var(--altin));font-size:20p
   <header><span class="altin"><svg class="para"><use href="#para"/></svg><span data-altin>0</span></span><b id="ad"></b><button class="menu" id="bMenu" aria-label="Menü"><i></i><i></i><i></i></button></header>
   <div id="masa"><div id="koc" hidden></div><div id="haber" role="status"></div></div>
   <footer>
-    <button class="guc" id="bIpucu"><span><svg viewBox="0 0 32 32" fill="#fff"><path d="M16 3a10 10 0 0 0-6 18c1.200 1 1.700 2 1.700 3.200h8.600c0-1.200.5-2.200 1.700-3.200A10 10 0 0 0 16 3z"/><rect x="11.700" y="25.500" width="8.600" height="2.200" rx="1.100"/><rect x="13" y="28.700" width="6" height="2" rx="1"/></svg></span><span>İpucu</span><em></em></button>
-    <button class="guc" id="bGeri"><span><svg viewBox="0 0 32 32" fill="#fff"><path d="M13 5v6.500c9 .3 14 5.500 15 15.500-3-5.500-7.500-8-15-8V26L3 15.500z"/></svg></span><span>Geri al</span><em></em></button>
-    <button class="guc" id="bJoker"><span><svg viewBox="0 0 32 32"><path d="M5 24C3 16 4 11 6 8c3 1 5 3 6 6 0-5 2-8 4-10 2 2 4 5 4 10 1-3 3-5 6-6 2 3 3 8 1 16z" fill="#fff6d6"/><circle cx="6" cy="7.500" r="2.500" fill="#e23a2e"/><circle cx="16" cy="4" r="2.500" fill="#e23a2e"/><circle cx="26" cy="7.500" r="2.500" fill="#e23a2e"/><rect x="5" y="24.500" width="22" height="4" rx="2" fill="#b86a00"/></svg></span><span>Joker</span><em></em></button>
+    <button class="guc" id="bIpucu"><span><svg viewBox="0 0 32 32" fill="#fff"><path d="M16 3a10 10 0 0 0-6 18c1.200 1 1.700 2 1.700 3.200h8.600c0-1.200.5-2.200 1.700-3.200A10 10 0 0 0 16 3z"/><rect x="11.700" y="25.500" width="8.600" height="2.200" rx="1.100"/><rect x="13" y="28.700" width="6" height="2" rx="1"/></svg></span><span data-m="ipucu">İpucu</span><em></em></button>
+    <button class="guc" id="bGeri"><span><svg viewBox="0 0 32 32" fill="#fff"><path d="M13 5v6.500c9 .3 14 5.500 15 15.500-3-5.500-7.500-8-15-8V26L3 15.500z"/></svg></span><span data-m="geriAl">Geri al</span><em></em></button>
+    <button class="guc" id="bJoker"><span><svg viewBox="0 0 32 32"><path d="M5 24C3 16 4 11 6 8c3 1 5 3 6 6 0-5 2-8 4-10 2 2 4 5 4 10 1-3 3-5 6-6 2 3 3 8 1 16z" fill="#fff6d6"/><circle cx="6" cy="7.500" r="2.500" fill="#e23a2e"/><circle cx="16" cy="4" r="2.500" fill="#e23a2e"/><circle cx="26" cy="7.500" r="2.500" fill="#e23a2e"/><rect x="5" y="24.500" width="22" height="4" rx="2" fill="#b86a00"/></svg></span><span data-m="joker">Joker</span><em></em></button>
   </footer>
 </main>
 
 <dialog id="pencere"></dialog>
 
 <script src="kelimeler.js"></script>
+<script src="kelimeler-en.js"></script>
+<script src="dil.js"></script>
 <script src="motor.js"></script>
 <script src="oyun.js"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>

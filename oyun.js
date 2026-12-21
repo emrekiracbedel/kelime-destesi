@@ -10,7 +10,10 @@ const kacis = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};
 
 // ---- kayıt ----
 const ANAHTAR = 'kelime-destesi';
-let K = { v: 1, bolum: 1, altin: 300, yildiz: {}, gun: {}, ses: true, oyun: null };
+// Bölüm, yıldız ve yarım kalan el dile özeldir; öbür dilinki K.diger'de bekler. Altın ve ses ortaktır.
+const ILERLEME = () => ({ bolum: 1, yildiz: {}, gun: {}, oyun: null });
+let K = { v: 1, dil: '', altin: 300, ses: true, ...ILERLEME(), diger: {} };
+let M = METIN.tr;
 // Uygulamada kayıt ve titreşim iPhone tarafına (OyunView.swift) gider; tarayıcıda localStorage kullanılır.
 const telefon = (kanal, veri) => { const k = window.webkit?.messageHandlers?.[kanal]; k?.postMessage(veri); return !!k; };
 const kaydet = () => { const s = JSON.stringify(K); if (!telefon('kayit', s)) try { localStorage.setItem(ANAHTAR, s); } catch {} };
@@ -48,11 +51,11 @@ function baslat(el, kayitli) {
   K.oyun = O; kaydet();
   secili = null; cikan.clear(); bekle = false;
   $('#ev').hidden = true; $('#oyun').hidden = false;
-  $('#ad').textContent = O.el.no ? 'Bölüm ' + O.el.no : 'Günün eli';
+  $('#ad').textContent = O.el.no ? M.bolum(O.el.no) : M.gununEli;
   masa.querySelectorAll('.kart,.zemin,.etiket,.flama,.rozet').forEach((e) => e.remove());
   const ekle = (h) => { masa.insertAdjacentHTML('beforeend', h); return masa.lastElementChild; };
   zemin = {
-    flama: ekle('<div class="flama"><span>Hamle</span><strong></strong></div>'),
+    flama: ekle(`<div class="flama"><span>${M.hamle}</span><strong></strong></div>`),
     deste: ekle('<button class="zemin" data-b="deste"><svg class="don" viewBox="0 0 24 24" stroke-width="2.600" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.600-5.900M20 3v4.500h-4.500"/></svg></button>'),
     acik: ekle('<button class="zemin" data-b="acik" style="background:none;box-shadow:none"></button>'),
     yuva: [0, 1, 2, 3].map((i) => ekle(`<button class="zemin" data-b="yuva" data-i="${i}">${TAC}</button>`)),
@@ -127,16 +130,16 @@ function ciz() {
   zemin.flama.lastElementChild.textContent = Math.max(0, kalan());
   zemin.flama.classList.toggle('az', kalan() <= 5);
   const ad = (i) => O.el.kart[i].y, son = d.acik.at(-1);
-  zemin.deste.setAttribute('aria-label', d.deste.length ? `Deste, ${d.deste.length} kart. Kart çek` : 'Desteyi baştan çevir');
-  zemin.acik.setAttribute('aria-label', son != null ? 'Açık kart: ' + ad(son) : 'Açık kart yok');
+  zemin.deste.setAttribute('aria-label', d.deste.length ? M.desteCek(d.deste.length) : M.desteCevir);
+  zemin.acik.setAttribute('aria-label', son != null ? M.acikKart(ad(son)) : M.acikYok);
   d.yuva.forEach((q, i) => {
     koy(zemin.yuva[i], G.sx[i], G.y2); koy(zemin.etiket[i], G.sx[i], G.y2 - 25);
     const e = zemin.etiket[i], c = q ? q.c : [...cikan.values()].find((v) => v.y === i)?.c;
     e.style.opacity = c == null ? 0 : 1;
     if (c != null) { const t = O.el.kat[c].ad; e.textContent = t; e.style.fontSize = (t.length > 13 ? Math.min(12.5, G.w * 1.8 / enUzun(t)) : Math.min(15, G.w * 1.85 / t.length)) + 'px'; }
-    zemin.yuva[i].setAttribute('aria-label', q ? `${O.el.kat[q.c].ad}, ${q.n}/${O.el.kat[q.c].n}` : 'Boş yuva');
+    zemin.yuva[i].setAttribute('aria-label', q ? `${O.el.kat[q.c].ad}, ${q.n}/${O.el.kat[q.c].n}` : M.bosYuva);
   });
-  d.sut.forEach((s, i) => { koy(zemin.sutun[i], G.sx[i], G.y3); zemin.sutun[i].setAttribute('aria-label', `${i + 1}. sütun: ${s.a.map(ad).join(', ') || 'boş'}${s.k.length ? `, altında ${s.k.length} kapalı kart` : ''}`); });
+  d.sut.forEach((s, i) => { koy(zemin.sutun[i], G.sx[i], G.y3); zemin.sutun[i].setAttribute('aria-label', M.sutun(i + 1, s.a.map(ad).join(', '), s.k.length)); });
   for (const [b, n] of [['#bIpucu', 'ipucu'], ['#bGeri', 'geri'], ['#bJoker', 'joker']]) {
     const e = $(b + ' em'); e.className = O[n] ? '' : 'fiyat';
     e.innerHTML = O[n] ? O[n] : svg('para', 'para') + FIYAT[n];
@@ -153,10 +156,10 @@ function kocluk() {
   const kat = (n) => O.el.kart[Motor.grup(d, n)[0]].c;
   e.hidden = false;
   e.textContent =
-    d.yuva.includes(null) && g.some((n) => Motor.grup(d, n).some((i) => O.el.kart[i].b)) ? 'Taçlı kart bir başlıktır. Onu üstteki boş yuvaya sürükle.'
-    : g.some((n) => d.yuva.some((y) => y && y.c === kat(n))) ? 'Başlığa uyan kartları o yuvanın üstüne bırak.'
-    : g.some((a) => g.some((b) => b !== 'a' && a !== b && kat(a) === kat(b))) ? 'Aynı başlığa ait kartlar masada da üst üste gelir.'
-    : 'Oynayacak kart yoksa sağ üstteki desteden kart çek.';
+    d.yuva.includes(null) && g.some((n) => Motor.grup(d, n).some((i) => O.el.kart[i].b)) ? M.kocBaslik
+    : g.some((n) => d.yuva.some((y) => y && y.c === kat(n))) ? M.kocYuva
+    : g.some((a) => g.some((b) => b !== 'a' && a !== b && kat(a) === kat(b))) ? M.kocMasa
+    : M.kocDeste;
 }
 
 let haberZ;
@@ -202,14 +205,14 @@ function hamle(n, h) {
 }
 
 function olmadi(n, neden) {
-  if (neden === 'yanlis') { O.hata++; cal([196, 0, .14]); titre('hata'); haber('Bu kart oraya ait değil'); }
-  if (neden === 'baslik') { cal([247, 0, .12]); haber('Boş yuvayı ancak taçlı başlık kartı açar'); }
+  if (neden === 'yanlis') { O.hata++; cal([196, 0, .14]); titre('hata'); haber(M.yanlis); }
+  if (neden === 'baslik') { cal([247, 0, .12]); haber(M.baslikGerek); }
   secili = null; ciz();
   if (neden !== 'bos') Motor.grup(O.d, n).forEach((i) => kartlar[i].e.firstElementChild.animate([0, -7, 7, -5, 5, 0].map((x) => ({ transform: `translateX(${x}px)` })), 280));
 }
 
 function desteye() {
-  if (!Motor.cekilebilir(O.d)) { haber('Destede çekilecek kart kalmadı'); secili = null; return ciz(); }
+  if (!Motor.cekilebilir(O.d)) { haber(M.desteBitti); secili = null; return ciz(); }
   sakla(); cal(Motor.cek(O.d) === 'cek' ? [330, 0, .06] : [262, 0, .12]); sonrasi();
 }
 
@@ -288,13 +291,13 @@ masa.addEventListener('contextmenu', (e) => e.preventDefault());
 // ---- güçler ----
 function ode(ad) { // hakkı varsa hakkından, yoksa altından düşer
   if (O[ad]) { O[ad]--; return true; }
-  if (K.altin < FIYAT[ad]) { haber(`${FIYAT[ad]} altın gerekiyor, sende ${K.altin} var`); return false; }
+  if (K.altin < FIYAT[ad]) { haber(M.altinYok(FIYAT[ad], K.altin)); return false; }
   K.altin -= FIYAT[ad]; return true;
 }
 $('#bIpucu').onclick = () => {
   if (bekle) return;
   const s = Motor.coz(O.el, O.d, 200, O.d.yapilan + 1);
-  if (!s.iyi) return haber('Buradan çıkış bulamadım. Geri almayı dene');
+  if (!s.iyi) return haber(M.cikisYok);
   if (!ode('ipucu')) return;
   secili = null; ciz(); kaydet(); cal([523], [784, .09]);
   const [n, h] = s.iyi[0], e = [];
@@ -310,14 +313,14 @@ $('#bIpucu').onclick = () => {
   setTimeout(() => e.forEach((q) => q.classList.remove('parla')), 2200);
 };
 function geriAl() {
-  if (!O.gecmis.length) return haber('Geri alınacak hamle yok');
+  if (!O.gecmis.length) return haber(M.geriYok);
   if (!ode('geri')) return;
   const g = O.gecmis.pop(); O.d = g.d; O.joker = g.joker; K.altin += g.iade || 0; cikan.clear(); secili = null; bekle = false;
   cal([349, 0, .06], [294, .07, .08]); ciz(); kaydet(); return true;
 }
 $('#bGeri').onclick = () => { if (!bekle) geriAl(); };
 function jokerOyna() {
-  if (!Motor.joker(O.el, O.d, true)) return haber('Jokerin getireceği saklı kart yok');
+  if (!Motor.joker(O.el, O.d, true)) return haber(M.jokerYok);
   const once = Motor.kopya(O.d), vardi = O.joker, altin = K.altin;
   if (!ode('joker')) return;
   O.gecmis.push({ d: once, joker: vardi, iade: altin - K.altin }); // geri alınca joker de altını da iade edilir
@@ -344,67 +347,85 @@ const eve = () => { O = null; $('#oyun').hidden = true; $('#ev').hidden = false;
 
 function kazandi() {
   const el = O.el, y = Motor.seker(el, O.d.yapilan, O.ek > 0), eski = el.no ? K.yildiz[el.no] || 0 : K.gun[el.anahtar] || 0;
-  const satir = eski ? [['Tekrar oynama', 10]] : [['Bölüm ödülü', 40], [`${y} yıldız`, y * 20]];
-  if (!eski && !O.hata) satir.push(['Hatasız bitirdin', 30]);
-  if (!eski && !el.no) satir.push(['Günün eli', 60]);
+  const satir = eski ? [[M.tekrarOdul, 10]] : [[M.bolumOdul, 40], [M.yildiz(y), y * 20]];
+  if (!eski && !O.hata) satir.push([M.hatasiz, 30]);
+  if (!eski && !el.no) satir.push([M.gununEli, 60]);
   K.altin += satir.reduce((a, s) => a + s[1], 0);
   if (el.no) { K.yildiz[el.no] = Math.max(eski, y); K.bolum = Math.max(K.bolum, el.no + 1); } else K.gun[el.anahtar] = Math.max(eski, y);
   K.oyun = null; kaydet(); altinYaz();
   cal([523, 0, .14], [659, .12, .14], [784, .24, .14], [1047, .36, .35]); titre('basari');
-  ac(`<div class="yildizlar" role="img" aria-label="3 üzerinden ${y} yıldız">${[1, 2, 3].map((i) => svg('yildiz', i <= y ? 'dolu' : '')).join('')}</div><h2>Masa boşaldı!</h2><p>${O.d.yapilan} hamlede bitirdin.</p><div class="odul">${satir.map((s) => `<div><span>${s[0]}</span><b>+${s[1]} altın</b></div>`).join('')}</div>`,
-    [el.no ? { y: `Bölüm ${el.no + 1}`, ana: 1, f: () => baslat(Motor.bolum(el.no + 1)) } : { y: 'Ana sayfa', ana: 1, f: eve }, { y: 'Tekrar oyna', f: yeniden }, ...(el.no ? [{ y: 'Ana sayfa', f: eve }] : [])], false);
+  ac(`<div class="yildizlar" role="img" aria-label="${M.ucteYildiz(y)}">${[1, 2, 3].map((i) => svg('yildiz', i <= y ? 'dolu' : '')).join('')}</div><h2>${M.kazandin}</h2><p>${M.hamledeBitti(O.d.yapilan)}</p><div class="odul">${satir.map((s) => `<div><span>${s[0]}</span><b>${M.artiAltin(s[1])}</b></div>`).join('')}</div>`,
+    [el.no ? { y: M.bolum(el.no + 1), ana: 1, f: () => baslat(Motor.bolum(el.no + 1)) } : { y: M.anaSayfa, ana: 1, f: eve }, { y: M.tekrarOyna, f: yeniden }, ...(el.no ? [{ y: M.anaSayfa, f: eve }] : [])], false);
 }
-const geriDugme = () => ({ y: `Son hamleyi geri al${O.geri ? '' : ` (${FIYAT.geri} altın)`}`, kapali: !O.gecmis.length || (!O.geri && K.altin < FIYAT.geri), f: geriAl });
+const geriDugme = () => ({ y: M.sonGeri + (O.geri ? '' : M.ucret(FIYAT.geri)), kapali: !O.gecmis.length || (!O.geri && K.altin < FIYAT.geri), f: geriAl });
 function hamleBitti() {
   const n = O.el.kart.length - O.d.yuva.reduce((a, y) => a + (y ? y.k.length : 0), 0) - O.el.kat.reduce((a, k, c) => a + (kartBitti(c) ? k.n + 1 : 0), 0);
   cal([294, 0, .16], [247, .15, .16], [196, .3, .3]);
-  ac(`<h2>Hamle bitti</h2><p>Dizilecek ${n} kart kalmıştı.</p>`, [
-    { y: `${EK_HAMLE} hamle ekle (${FIYAT.hamle} altın)`, ana: 1, kapali: K.altin < FIYAT.hamle, f: () => { K.altin -= FIYAT.hamle; O.ek += EK_HAMLE; bekle = false; ciz(); kaydet(); } },
-    { y: 'Yeniden başla', f: yeniden }, { y: 'Ana sayfa', f: eve }], false);
+  ac(`<h2>${M.hamleBitti}</h2><p>${M.kalmisti(n)}</p>`, [
+    { y: M.hamleEkle(EK_HAMLE) + M.ucret(FIYAT.hamle), ana: 1, kapali: K.altin < FIYAT.hamle, f: () => { K.altin -= FIYAT.hamle; O.ek += EK_HAMLE; bekle = false; ciz(); kaydet(); } },
+    { y: M.yenidenBasla, f: yeniden }, { y: M.anaSayfa, f: eve }], false);
 }
 const kartBitti = (c) => { const d = O.d, var_ = (i) => O.el.kart[i].c === c; return !d.yuva.some((y) => y && y.c === c) && ![...d.deste, ...d.acik, ...d.sut.flatMap((s) => [...s.k, ...s.a])].some(var_); };
 function elTikandi() {
   const j = Motor.joker(O.el, O.d, true) && (O.joker || K.altin >= FIYAT.joker);
-  ac('<h2>El tıkandı</h2><p>Ne masada ne destede oynanacak kart kaldı.</p>', [
-    ...(j ? [{ y: `Joker kullan${O.joker ? '' : ` (${FIYAT.joker} altın)`}`, ana: 1, f: jokerOyna }] : []), geriDugme(), { y: 'Yeniden başla', f: yeniden }, { y: 'Ana sayfa', f: eve }], false);
+  ac(`<h2>${M.tikandi}</h2><p>${M.tikandiNeden}</p>`, [
+    ...(j ? [{ y: M.jokerKullan + (O.joker ? '' : M.ucret(FIYAT.joker)), ana: 1, f: jokerOyna }] : []), geriDugme(), { y: M.yenidenBasla, f: yeniden }, { y: M.anaSayfa, f: eve }], false);
 }
 function kurallar(f) {
   const k = (o, s) => `<div class="${kartSinif(o)}" aria-hidden="true">${kartHTML(o, s)}</div>`;
-  ac(`<h2>Nasıl oynanır?</h2><ul class="kural">
-    <li>${k({ b: 1, y: 'Meyveler' }, '0/4')}<span>Taçlı kart bir başlıktır. Boş yuvaya taşıyınca o başlık açılır.</span></li>
-    <li>${k({ y: 'Kiraz', r: '🍒' })}<span>Başlığa uyan kelime ve resimleri o yuvaya bırak. Hepsi gelince yuva boşalır.</span></li>
-    <li>${k({ y: 'Ayva' })}<span>Aynı başlığa ait kartlar masada da üst üste gelir ve birlikte taşınır.</span></li>
-    <li><div class="kart ters" aria-hidden="true">${kartHTML({ y: '' })}</div><span>Takılınca desteden çek. Her hamle flamadaki sayıdan düşer; bitmeden masayı boşalt.</span></li></ul>
-    <p>Joker, saklı bir başlığı ya da kelimeyi bulup yuvasına getirir.</p>`, [{ y: 'Anladım', ana: 1, f }]);
+  ac(`<h2>${M.nasil}</h2><ul class="kural">
+    <li>${k({ b: 1, y: M.ornek.baslik }, '0/4')}<span>${M.kural[0]}</span></li>
+    <li>${k({ y: M.ornek.resimli[0], r: M.ornek.resimli[1] })}<span>${M.kural[1]}</span></li>
+    <li>${k({ y: M.ornek.kelime })}<span>${M.kural[2]}</span></li>
+    <li><div class="kart ters" aria-hidden="true">${kartHTML({ y: '' })}</div><span>${M.kural[3]}</span></li></ul>
+    <p>${M.kuralJoker}</p>`, [{ y: M.anladim, ana: 1, f }]);
 }
 function menu() {
-  ac('<h2>Mola</h2>', [{ y: 'Devam et', ana: 1 }, { y: 'Yeniden başla', f: yeniden }, { y: 'Nasıl oynanır?', kalsin: 1, f: () => kurallar() },
-    { y: `Ses: ${K.ses ? 'açık' : 'kapalı'}`, kalsin: 1, f: () => { K.ses = !K.ses; kaydet(); menu(); } }, { y: 'Ana sayfa', f: eve }]);
+  ac(`<h2>${M.mola}</h2>`, [{ y: M.devam, ana: 1 }, { y: M.yenidenBasla, f: yeniden }, { y: M.nasil, kalsin: 1, f: () => kurallar() },
+    { y: M.ses(K.ses), kalsin: 1, f: () => { K.ses = !K.ses; kaydet(); menu(); } }, { y: M.anaSayfa, f: eve }]);
 }
 $('#bMenu').onclick = () => { if (!bekle) menu(); };
 
 // ---- ana sayfa ----
-$('#yelpaze').innerHTML = [[{ y: '', t: 1 }, -74, 34, -22], [{ y: 'Vapur' }, -72, -34, -13], [{ y: 'Aslan', r: '🦁' }, 0, -60, 1], [{ y: 'Çilek', r: '🍓' }, 72, -30, 13], [{ b: 1, y: 'Meyveler' }, 2, 50, -3]]
-  .map(([k, x, y, a]) => `<div class="${kartSinif(k)}${k.t ? ' ters' : ''}" style="transform:translate(calc(-50% + var(--w)*${x / 100}),calc(-50% + var(--w)*${y / 100})) rotate(${a}deg)">${kartHTML(k, k.b ? '0/4' : '')}</div>`).join('');
+const yelpazeCiz = ([vapur, aslan, cilek] = M.ornek.yelpaze) => { $('#yelpaze').innerHTML = [[{ y: '', t: 1 }, -74, 34, -22], [{ y: vapur }, -72, -34, -13], [{ y: aslan[0], r: aslan[1] }, 0, -60, 1], [{ y: cilek[0], r: cilek[1] }, 72, -30, 13], [{ b: 1, y: M.ornek.baslik }, 2, 50, -3]]
+  .map(([k, x, y, a]) => `<div class="${kartSinif(k)}${k.t ? ' ters' : ''}" style="transform:translate(calc(-50% + var(--w)*${x / 100}),calc(-50% + var(--w)*${y / 100})) rotate(${a}deg)">${kartHTML(k, k.b ? '0/4' : '')}</div>`).join(''); };
+// Dili kurar: kelime havuzu ve ekrandaki sabit yazılar
+function dilKur() {
+  M = METIN[K.dil]; Motor.dilSec(K.dil);
+  document.documentElement.lang = K.dil; document.title = M.oyunAdi;
+  $('#evAd').innerHTML = M.baslikHTML; $('#bMenu').setAttribute('aria-label', M.menu);
+  document.querySelectorAll('[data-m]').forEach((e) => { e.textContent = M[e.dataset.m]; });
+  const obur = K.dil === 'tr' ? 'en' : 'tr', e = $('#evDil');
+  e.textContent = obur === 'tr' ? 'Türkçe' : 'English'; e.lang = obur;
+  yelpazeCiz(); evCiz();
+}
+function dilDegistir(dil) {
+  const { bolum, yildiz, gun, oyun } = K;
+  K.diger[K.dil] = { bolum, yildiz, gun, oyun };
+  Object.assign(K, ILERLEME(), K.diger[dil]); delete K.diger[dil];
+  K.dil = dil; kaydet(); dilKur();
+}
+$('#evDil').onclick = () => dilDegistir(K.dil === 'tr' ? 'en' : 'tr');
 function evCiz() {
   altinYaz();
   const o = K.oyun;
-  $('#bOyna').textContent = o ? (o.el.no ? `Bölüm ${o.el.no}, devam et` : 'Günün eline devam et') : `Bölüm ${K.bolum}`;
+  $('#bOyna').textContent = o ? (o.el.no ? M.bolumDevam(o.el.no) : M.gunDevam) : M.bolum(K.bolum);
   const g = K.gun['g' + bugun()], top = Object.values(K.yildiz).reduce((a, b) => a + b, 0);
-  $('#bGun small').textContent = g ? `${g} yıldızla bitti` : new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
-  $('#bBolumler small').textContent = `${top} yıldız`;
+  $('#bGun small').textContent = g ? M.yildizlaBitti(g) : new Date().toLocaleDateString(M.yerel, { day: 'numeric', month: 'long' });
+  $('#bBolumler small').textContent = M.yildiz(top);
 }
 $('#bOyna').onclick = () => K.oyun ? baslat(null, K.oyun) : baslat(Motor.bolum(K.bolum));
 $('#bGun').onclick = () => { const a = 'g' + bugun(); K.oyun?.el.anahtar === a ? baslat(null, K.oyun) : baslat(Motor.gunluk(bugun())); };
 $('#evKural').onclick = () => kurallar();
 $('#bBolumler').onclick = () => {
-  ac(`<h2>Bölümler</h2><div id="liste">${Array.from({ length: K.bolum }, (_, i) => K.bolum - i).map((n) => `<button data-n="${n}" aria-label="Bölüm ${n}, ${K.yildiz[n] || 0} yıldız">${n}<small>${'★'.repeat(K.yildiz[n] || 0)}</small></button>`).join('')}</div>`, [{ y: 'Kapat' }]);
+  ac(`<h2>${M.bolumler}</h2><div id="liste">${Array.from({ length: K.bolum }, (_, i) => K.bolum - i).map((n) => `<button data-n="${n}" aria-label="${M.bolum(n)}, ${M.yildiz(K.yildiz[n] || 0)}">${n}<small>${'★'.repeat(K.yildiz[n] || 0)}</small></button>`).join('')}</div>`, [{ y: M.kapat }]);
   $('#liste').onclick = (e) => { const b = e.target.closest('[data-n]'); if (b) { pencere.close(); baslat(Motor.bolum(+b.dataset.n)); } };
 };
 
 const ro = new ResizeObserver(() => { if (O && masa.clientWidth) { olc(); ciz(); } });
 ro.observe(masa);
 
-try { const s = JSON.parse(window.KAYITLI || localStorage.getItem(ANAHTAR)); if (s?.v === 1) K = { ...K, ...s }; } catch {}
-evCiz();
+try { const s = JSON.parse(window.KAYITLI || localStorage.getItem(ANAHTAR)); if (s?.v === 1) K = { ...K, dil: 'tr', ...s }; } catch {} // dil seçimi gelmeden önceki kayıtlar Türkçedir
+if (!METIN[K.dil]) K.dil = /^tr/i.test(navigator.language) ? 'tr' : 'en';
+dilKur();
 }

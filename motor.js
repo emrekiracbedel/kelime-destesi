@@ -1,9 +1,15 @@
 // Oyun kuralları, bölüm üretimi ve çözücü. Ekranla ilgili hiçbir şey bilmez.
 const Motor = (() => {
-  const HAVUZ = (typeof KELIMELER !== 'undefined' ? KELIMELER : require('./kelimeler.js')).map((c, i) => ({
+  const havuzKur = (liste) => liste.map((c, i) => ({
     i, ad: c.ad, ipucu: c.ipucu || '', r: c.r, k: c.k.split(','),
     hepsi: new Set([...c.k.split(','), ...c.da.split(',').filter(Boolean)]), e: c.e.split(' '),
   }));
+  // Her dilin kendi kelime havuzu ve 1. bölümde gelen üç başlığı
+  const DILLER = {
+    tr: { havuz: havuzKur(typeof KELIMELER !== 'undefined' ? KELIMELER : require('./kelimeler.js')), ilk: ['Meyveler', 'Vahşi hayvanlar', 'Toplu taşıma'] },
+    en: { havuz: havuzKur(typeof KELIMELER_EN !== 'undefined' ? KELIMELER_EN : require('./kelimeler-en.js')), ilk: ['Fruits', 'Wild animals', 'Getting around'] },
+  };
+  let HAVUZ = DILLER.tr.havuz, ILK = DILLER.tr.ilk;
   const YUVA = 4, SUTUN = 4;
 
   const rng = (a) => () => {
@@ -43,9 +49,8 @@ const Motor = (() => {
     return { kat: nefes ? 6 : 8, min: 3, max: no > 30 ? 6 : 5, acik: [3, 4, 5, 6], pay: 1.12 };
   }
 
-  const ILK = ['Meyveler', 'Vahşi hayvanlar', 'Toplu taşıma'];
-  const secimler = [];
-  let kuyruk = null;
+  let secimler = [], kuyruk = null;
+  function dilSec(dil) { HAVUZ = DILLER[dil].havuz; ILK = DILLER[dil].ilk; secimler = []; kuyruk = null; }
   function bolumKategorileri(no) {
     if (!kuyruk) kuyruk = karistir(HAVUZ.filter((c) => !ILK.includes(c.ad)), rng(1907));
     while (secimler.length < no) {
@@ -236,6 +241,6 @@ const Motor = (() => {
     return yapilan <= el.enIyi + pay * 0.5 ? 3 : yapilan <= el.enIyi + pay * 0.8 ? 2 : 1;
   }
 
-  return { HAVUZ, YUVA, SUTUN, bolum, gunluk, kopya, grup, denetle, oyna, cek, joker, cekilebilir, bitti, tikandi, coz, seker, bolumKategorileri, temizKelimeler };
+  return { get HAVUZ() { return HAVUZ; }, dilSec, YUVA, SUTUN, bolum, gunluk, kopya, grup, denetle, oyna, cek, joker, cekilebilir, bitti, tikandi, coz, seker, bolumKategorileri, temizKelimeler };
 })();
 if (typeof module !== 'undefined') module.exports = Motor;

@@ -1,6 +1,6 @@
 // web/derle.js üretir, elle değiştirme.
-const ONBELLEK = 'kelime-destesi-8b4c361f1b49';
-const DOSYALAR = ["./","index.html","manifest.webmanifest","kelimeler.js","motor.js","oyun.js","simgeler/apple-touch-icon.png","simgeler/simge-192.png","simgeler/simge-512.png","simgeler/simge-maskeli-512.png"];
+const ONBELLEK = 'kelime-destesi-213ebbe647a4';
+const DOSYALAR = ["./","index.html","manifest.webmanifest","kelimeler.js","kelimeler-en.js","dil.js","motor.js","oyun.js","simgeler/apple-touch-icon.png","simgeler/simge-192.png","simgeler/simge-512.png","simgeler/simge-maskeli-512.png"];
 
 self.addEventListener('install', olay => {
   olay.waitUntil(caches.open(ONBELLEK)
